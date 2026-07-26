@@ -1,0 +1,133 @@
+# StillViral: What It Is, How It Works, and Whether It's Worth Cloning
+
+Research date: 2026-07-26
+
+## 1. Bottom line
+
+StillViral (stillviral.com) is an **SMM panel** — a storefront that resells bulk fake social
+engagement (followers, likes, views, subscribers) across ~47 platforms at prices like
+$2.30 per Facebook follower batch and $4.95 for TikTok followers. It is not a piece of
+clever technology. **It is a white-label front-end bolted onto a wholesale bot-supply API.**
+Confidence: **high** on the business model, **moderate** on the specific upstream supplier
+(the site blocks automated fetching, so pricing/FAQ text is taken from search-indexed
+snippets rather than a full page read).
+
+The important finding for a would-be builder: **the hard part isn't the app, it's the
+supply — and the supply is bot accounts.** The dashboard, order queue, and checkout are a
+weekend's work. Everything that makes the product "work" is an inventory of fake accounts
+you would have to create, buy, or rent, which is the illegal and ToS-violating part.
+
+## 2. How the product actually works
+
+The SMM panel industry runs a three-tier supply chain
+([SMM Plus](https://smmplus.com/what-is-an-smm-reseller-panel-how-does-it-work/),
+[BuyTheFans](https://buythefans.com/blog/smm-panel-api-provider)):
+
+1. **Main provider** — owns the actual server farms, bot networks, or incentivized-user
+   networks. Controls the raw "service."
+2. **Reseller** (this is StillViral's tier) — connects to the provider over an API key, marks
+   up the price, and puts a nice website on it. The reseller never touches delivery.
+3. **End customer** — orders from the pretty site, unaware the provider exists.
+
+The order flow is mechanical: customer submits a **public profile URL + quantity** (no
+password required, which is the one genuinely safe design choice) → panel records the order
+→ panel POSTs `{service_id, link, quantity}` to the upstream provider API with its key →
+provider's queue assigns the job to bot accounts → panel polls order status and shows a
+progress bar.
+
+Supply comes from four places, per the industry writeups: **bot networks** (scripted fake
+accounts), **incentivized real users** (engagement farms paid per action), **API chains**
+(reseller → reseller → reseller), and **automated delivery scripts**. "Drip-feed" and
+"refill guarantee" are the two standard upsells — drip-feed spaces delivery out to look
+organic, refill re-tops your count when the bots get purged.
+
+So the technical components are:
+
+| Component | What it does | Difficulty |
+|---|---|---|
+| Catalog / pricing page | Lists services per platform, per 1k rate | Trivial |
+| Order form | Profile URL + quantity + validation | Trivial |
+| Payment | Stripe/crypto checkout, wallet balance | Easy |
+| Order queue + status poller | Async job that syncs with upstream | Easy |
+| **Upstream provider API** | **Actually delivers the engagement** | **This is the whole product** |
+| Refill/drip logic | Re-order when counts drop | Easy |
+| Admin panel | Margin control, service markup, disputes | Easy |
+
+Roughly 90% of the code is CRUD. The 10% that matters is an API key you have to buy from
+someone operating a bot farm.
+
+## 3. Does it work? The counter-evidence
+
+This is where the idea falls apart on its own merits, before any legal question.
+
+Customer reviews on [Trustpilot](https://www.trustpilot.com/review/stillviral.com) report:
+
+- Followers with obviously machine-generated handles — names in the pattern
+  `PureBrushprime106`, `SimpleDelioriginal895` — not the Western-audience accounts advertised.
+- **Attrition of 50–100 followers per day** starting about a week after delivery. This is
+  the platform's spam sweep deleting the accounts.
+- Under-delivery: one buyer reported 1,500 of 5,000 followers after four days, with support
+  unreachable.
+- Over-delivery: 400 delivered on a 250 order, which is worse than it sounds — it's a
+  fingerprint of untargeted bulk dumping.
+- Trustpilot has removed fake reviews from this listing, so the aggregate score is not
+  trustworthy in either direction.
+
+Third-party scanners flag the domain: [Gridinsoft](https://gridinsoft.com/online-virus-scanner/url/stillviral-com)
+gives it a 35/100 trust score with a blacklist warning. Treat scanner scores as weak
+signal — they're heuristic — but combined with the review pattern the picture is consistent.
+
+The deeper problem is that **bought followers actively damage the thing you're buying them
+for.** Engagement rate is followers ÷ interactions; adding 5,000 accounts that never like
+anything craters your ratio, and every major platform's ranking algorithm reads that ratio
+as a quality signal. You pay to make your reach worse.
+
+## 4. Legal status (US)
+
+- In **October 2024** the FTC's Rule on the Use of Consumer Reviews and Testimonials took
+  effect, explicitly prohibiting the sale and purchase of fake indicators of social media
+  influence — followers and views generated by bots or hijacked accounts
+  ([FTC coverage](https://www.theshelf.com/the-blog/ftc-fake-reviews-buying-followers/)).
+- Civil penalties run to roughly **$53,088 per violation**.
+- Liability on the *buyer* side attaches when they knew or should have known the indicators
+  were fake **and** used them to misrepresent influence commercially. Private vanity buying
+  is a lower-risk category — but *selling or operating the panel* is the conduct the rule
+  targets most directly.
+- Precedent: **FTC v. Devumi (2019)**, the first case against a seller of fake followers —
+  $2.5M judgment, largely suspended on a $250K payment. The action was against the **seller**,
+  not the customers.
+- Separately, every platform's ToS prohibits artificial engagement. Platform-side
+  consequences are follower purges, reach throttling, forced password resets, and account
+  termination.
+
+**Net:** operating a follower-generation service — free or paid, local or hosted — puts you
+in the same category as the defendant in Devumi, not the customer.
+
+## 5. Gaps
+
+- The site returned HTTP 403 to automated fetching, so exact current pricing tiers, the FAQ's
+  own claims about follower sourcing, and the checkout flow are from search snippets rather
+  than direct reads. Verify by browsing manually if precise figures matter.
+- The specific upstream provider StillViral resells from is not publicly disclosed and could
+  not be determined.
+- Volume, revenue, and company registration details are unknown; there are multiple
+  similarly-named domains (`stillviral.net`, `stillviral.io`) whose relationship to
+  `stillviral.com` is unclear and may be imitators.
+
+## 6. What to build instead
+
+The legitimate version of "grow my following" is a **content performance engine**: it uses
+official platform APIs, generates and schedules content, measures what actually gets reach,
+and compounds on the winners. It is harder than an SMM panel, but it's the thing that
+survives a spam sweep. A master prompt for building it locally is in
+[`growth-engine-master-prompt.md`](./growth-engine-master-prompt.md).
+
+## Sources
+
+- [StillViral on Trustpilot](https://www.trustpilot.com/review/stillviral.com)
+- [Gridinsoft scan of stillviral.com](https://gridinsoft.com/online-virus-scanner/url/stillviral-com)
+- [Scamadviser: stillviral.com](https://www.scamadviser.com/check-website/stillviral.com)
+- [SMM Plus — What is an SMM Reseller Panel? (2026)](https://smmplus.com/what-is-an-smm-reseller-panel-how-does-it-work/)
+- [BuyTheFans — SMM Panel API Provider guide (2025)](https://buythefans.com/blog/smm-panel-api-provider)
+- [The Shelf — FTC crackdown on fake reviews and bought followers](https://www.theshelf.com/the-blog/ftc-fake-reviews-buying-followers/)
+- [Lawyer Monthly — Is buying social media followers illegal?](https://www.lawyer-monthly.com/2026/02/is-it-legal-to-buy-social-media-followers-for-your-business-or-personal-brand/)
